@@ -15,6 +15,11 @@ class Produto extends Model
         'estoque',
         'categoria',
         'codigo',
+        'descricao',
+        'modo_preparo',
+        'disponivel',
+        'fornecedor_id',
+        'cliente_id',
     ];
 
     protected $hidden = ['created_at', 'updated_at', 'deleted_at'];
@@ -23,4 +28,13 @@ class Produto extends Model
     use SoftDeletes;
 
     protected $dates = ['deleted_at'];
+
+    public function fornecedor()
+    {
+        return $this->belongsTo(Fornecedor::class, 'fornecedor_id');
+    }
+    public function cliente()
+    {
+        return $this->belongsTo(Cliente::class, 'cliente_id');
+    }
 }

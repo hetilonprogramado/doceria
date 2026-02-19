@@ -15,12 +15,17 @@ return new class extends Migration
             $table->increments('id');
             $table->softDeletes();
             $table->string('nome',100);
+            $table->string('cpf', 11)->unique();
             $table->string('phone', 20)->nullable();
-            $table->string('cargo',100)->nullable();
-            $table->string('email');
+            $table->integer('cargo_id')->unsigned();
+            $table->string('email')->nullable();
+            $table->enum('status', ['ativo', 'inativo', 'licenca'])->default('ativo');
             $table->double('salario')->nullable();
             $table->date('admissao')->nullable();
+            $table->date('demissao')->nullable();
             $table->timestamps();
+
+            $table->foreign('cargo_id')->references('id')->on('cargos');
         });
     }
 

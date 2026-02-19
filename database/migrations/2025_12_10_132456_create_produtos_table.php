@@ -12,14 +12,22 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('produtos', function (Blueprint $table) {
-            $table->id();
+            $table->increments('id');
             $table->string('nome',100);
             $table->double('preco')->nullable();
             $table->integer('estoque')->nullable();
             $table->string('categoria')->nullable();
             $table->string('codigo')->nullable();
+            $table->text('descricao')->nullable();
+            $table->text('modo_preparo')->nullable();
+            $table->enum('disponivel', ['disponivel', 'indisponivel'])->default('disponivel');
+            $table->integer('fornecedor_id')->unsigned();
+            $table->integer('cliente_id')->unsigned()->nullable();
             $table->softDeletes();
             $table->timestamps();
+
+            $table->foreign('fornecedor_id')->references('id')->on('fornecedores');
+            $table->foreign('cliente_id')->references('id')->on('clientes');
         });
     }
 

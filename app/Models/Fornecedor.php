@@ -16,6 +16,7 @@ class Fornecedor extends Model
         'email',
         'contato',
         'address',
+        'tipo_insumo',
     ];
 
     protected $hidden = ['created_at', 'updated_at', 'deleted_at'];

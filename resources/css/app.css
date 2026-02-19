@@ -1,43 +1,35 @@
-.sidebar-item:hover {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+body {
+    box-sizing: border-box;
 }
-.card-hover:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+html, body {
+    height: 100%;
 }
-.gradient-bg {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+.page-container {
+    display: none;
 }
-.loading-button {
-    opacity: 0.7;
-    cursor: not-allowed;
+.page-container.active {
+    display: flex;
 }
-.loading-button:hover {
-    opacity: 0.7;
+.fade-in {
+    animation: fadeIn 0.3s ease-in;
 }
-@keyframes slideInRight {
-    from {
-        transform: translateX(100%);
-        opacity: 0;
-    }
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
 }
-@keyframes slideOutRight {
-    from {
-        transform: translateX(0);
-        opacity: 1;
-    }
-    to {
-        transform: translateX(100%);
-        opacity: 0;
-    }
+.focus-ring:focus-visible {
+    outline: 2px solid #f97316;
+    outline-offset: 2px;
 }
-.message-enter {
-    animation: slideInRight 0.3s ease-out;
+.status-badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-weight: 500;
+    display: inline-block;
 }
-.message-exit {
-    animation: slideOutRight 0.3s ease-in;
-}
+.status-preparing { background-color: #fef3c7; color: #92400e; }
+.status-completed { background-color: #d1fae5; color: #065f46; }
+.status-canceled { background-color: #fee2e2; color: #991b1b; }
+
+@view-transition { navigation: auto; }

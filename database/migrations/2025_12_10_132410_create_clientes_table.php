@@ -21,6 +21,8 @@ return new class extends Migration
             $table->string('photo',100)->nullable();
             $table->date('data_nasc')->nullable();
             $table->date('prospeccao')->nullable();
+            $table->string('cpf', 14)->unique();
+            $table->text('observacao')->nullable();
             $table->timestamps();
         });
     }

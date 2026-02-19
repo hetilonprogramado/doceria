@@ -11,11 +11,15 @@ class Funcionario extends Model
 
     protected $fillable = [
         'nome',
+        'cpf',
         'phone',
-        'cargo',
+        'cargo_id',
+        'email',
         'email',
         'salario',
         'admissao',
+        'demissao',
+        'status',
     ];
 
     protected $hidden = ['created_at', 'updated_at', 'deleted_at'];
@@ -24,5 +28,10 @@ class Funcionario extends Model
     use SoftDeletes;
 
     protected $dates = ['deleted_at'];
+
+    public function cargo()
+    {
+        return $this->belongsTo(Cargo::class, 'cargo_id');
+    }
 
 }

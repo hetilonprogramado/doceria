@@ -1,0 +1,1950 @@
+<!doctype html>
+<html lang="pt-BR">
+ <head>
+  <meta charset="UTF-8">
+  <title>Doceria - Sistema de Gerenciamento</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    html, body {
+      height: 100%;
+    }
+    .page-container {
+      display: none;
+    }
+    .page-container.active {
+      display: flex;
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-in;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .focus-ring:focus-visible {
+      outline: 2px solid #f97316;
+      outline-offset: 2px;
+    }
+    .status-badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-weight: 500;
+      display: inline-block;
+    }
+    .status-preparing { background-color: #fef3c7; color: #92400e; }
+    .status-completed { background-color: #d1fae5; color: #065f46; }
+    .status-canceled { background-color: #fee2e2; color: #991b1b; }
+  </style>
+  <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
+ </head>
+ <body class="h-full m-0 p-0 bg-slate-50">
+  <div id="app" class="h-full flex flex-col">
+    <!-- TELA DE CADASTRO/LOGIN -->
+   <div id="auth-screen" class="fixed inset-0 bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl">
+     <div class="text-center mb-8">
+      <div class="text-6xl mb-4">
+       🧁
+      </div>
+      <h1 class="text-3xl font-bold text-slate-800 mb-2">Doceria Encanto</h1>
+      <p class="text-gray-600">Sistema de Gerenciamento</p>
+     </div><!-- FORMULÁRIO DE LOGIN -->
+     <form id="login-form" class="space-y-4">
+      <div><label class="block text-sm font-medium mb-2">Email ou Usuário</label> <input id="login-email" type="text" placeholder="admin@doceria.com" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500">
+      </div>
+      <div><label class="block text-sm font-medium mb-2">Senha</label> <input id="login-password" type="password" placeholder="••••••••" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500">
+      </div><button type="submit" class="w-full py-3 bg-slate-600 hover:bg-slate-700 text-white rounded-lg font-semibold transition"> Entrar na Doceria </button>
+     </form>
+     <div class="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+      <p class="text-xs font-semibold text-blue-900 mb-2">📝 Dados de Acesso:</p>
+      <p class="text-xs text-blue-800"><strong>Email:</strong> admin@doceria.com</p>
+      <p class="text-xs text-blue-800"><strong>Senha:</strong> 123456</p>
+     </div>
+     <div id="auth-message" class="mt-4 p-3 rounded-lg text-sm hidden"></div>
+    </div>
+   </div>
+   <!-- NAVEGAÇÃO -->
+   <nav id="navbar" class="hidden bg-gradient-to-r from-slate-600 to-slate-700 text-white shadow-lg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+     <div class="flex items-center gap-2"><span class="text-2xl">🧁</span>
+      <h1 id="app-title" class="font-bold text-lg">Doceria Encanto</h1><span id="user-info" class="text-sm text-white/70 ml-4"></span>
+     </div>
+     <div class="flex flex-wrap gap-2 justify-center"><button class="nav-btn px-3 py-2 rounded-lg hover:bg-white/20 text-sm font-medium transition" data-page="home"> 🏠 Início </button> <button class="nav-btn px-3 py-2 rounded-lg hover:bg-white/20 text-sm font-medium transition" data-page="menu"> 📋 Cardápio </button> <button class="nav-btn px-3 py-2 rounded-lg hover:bg-white/20 text-sm font-medium transition" data-page="cashier"> 💰 Caixa </button> <button class="nav-btn px-3 py-2 rounded-lg hover:bg-white/20 text-sm font-medium transition" data-page="orders"> 📦 Pedidos </button> <button class="nav-btn px-3 py-2 rounded-lg hover:bg-white/20 text-sm font-medium transition" data-page="delivery"> 🚚 Entregas </button> <button class="nav-btn px-3 py-2 rounded-lg hover:bg-white/20 text-sm font-medium transition" data-page="products"> 🛍️ Produtos </button> <button class="nav-btn px-3 py-2 rounded-lg hover:bg-white/20 text-sm font-medium transition" data-page="employees"> �� Funcionários </button> <button class="nav-btn px-3 py-2 rounded-lg hover:bg-white/20 text-sm font-medium transition" data-page="suppliers"> 🚚 Fornecedores </button> <button class="nav-btn px-3 py-2 rounded-lg hover:bg-white/20 text-sm font-medium transition" data-page="customers"> 👥 Clientes </button> <button class="nav-btn px-3 py-2 rounded-lg hover:bg-white/20 text-sm font-medium transition" data-page="roles"> 🎯 Cargos </button> <button class="nav-btn px-3 py-2 rounded-lg hover:bg-white/20 text-sm font-medium transition" data-page="categories"> 📂 Categorias </button> <button id="logout-btn" type="button" class="px-3 py-2 rounded-lg hover:bg-red-500/20 text-sm font-medium transition text-red-200 hover:text-red-100"> 🚪 Sair </button>
+     </div>
+    </div>
+   </nav>
+   <!-- CONTEÚDO PRINCIPAL -->
+   <main class="flex-1 overflow-auto">
+    <!-- PÁGINA INÍCIO -->
+    <div id="home" class="page-container active flex-col gap-6 p-4 sm:p-6 max-w-7xl mx-auto w-full fade-in">
+     <div class="bg-white rounded-2xl p-6 shadow-md">
+      <h2 class="text-2xl font-bold mb-4">Bem-vindo ao Sistema de Doceria</h2>
+      <p class="text-gray-700 mb-4">Utilize o menu superior para gerenciar sua doceria:</p>
+      <ul class="grid md:grid-cols-2 gap-4 text-sm">
+       <li class="flex gap-3"><span class="text-xl">💰</span>
+        <div>
+         <strong>Caixa:</strong> Registre vendas com opção de consumo no local ou entrega.
+        </div></li>
+       <li class="flex gap-3"><span class="text-xl">📦</span>
+        <div>
+         <strong>Pedidos:</strong> Gerenciador de pedidos do caixa com status de preparação.
+        </div></li>
+       <li class="flex gap-3"><span class="text-xl">🚚</span>
+        <div>
+         <strong>Entregas:</strong> Visualize todos os pedidos agendados para entrega.
+        </div></li>
+       <li class="flex gap-3"><span class="text-xl">📋</span>
+        <div>
+         <strong>Cardápio:</strong> Visualize todos os itens com suas receitas.
+        </div></li>
+       <li class="flex gap-3"><span class="text-xl">🛍️</span>
+        <div>
+         <strong>Produtos:</strong> Cadastre e gerencie itens do card��pio.
+        </div></li>
+       <li class="flex gap-3"><span class="text-xl">👥</span>
+        <div>
+         <strong>Funcionários:</strong> Gerencie colaboradores e salários.
+        </div></li>
+      </ul>
+     </div>
+     <div class="grid md:grid-cols-4 gap-4">
+      <div class="bg-white rounded-xl p-4 shadow text-center">
+       <p class="text-3xl font-bold text-amber-600" id="stats-products">0</p>
+       <p class="text-gray-600 text-sm">Produtos</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow text-center">
+       <p class="text-3xl font-bold text-orange-600" id="stats-orders">0</p>
+       <p class="text-gray-600 text-sm">Pedidos</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow text-center">
+       <p class="text-3xl font-bold text-blue-600" id="stats-delivering">0</p>
+       <p class="text-gray-600 text-sm">Para Entregar</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow text-center">
+       <p class="text-3xl font-bold text-purple-600" id="stats-employees">0</p>
+       <p class="text-gray-600 text-sm">Funcionários</p>
+      </div>
+     </div>
+    </div>
+    <!-- PÁGINA CARDÁPIO -->
+    <div id="menu" class="page-container flex-col gap-4 p-4 sm:p-6 max-w-7xl mx-auto w-full fade-in">
+     <h2 class="text-2xl font-bold">Cardápio</h2>
+     <div id="menu-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Itens preenchidos dinamicamente -->
+     </div>
+     <div id="menu-empty" class="bg-white rounded-xl p-8 text-center text-gray-500">
+      <p class="text-lg">📦 Nenhum produto cadastrado ainda. Acesse a página de Produtos para adicionar itens.</p>
+     </div>
+    </div>
+    <!-- PÁGINA CAIXA -->
+    <div id="cashier" class="page-container flex-col gap-4 p-4 sm:p-6 max-w-7xl mx-auto w-full fade-in">
+     <h2 class="text-2xl font-bold">Caixa - Registrar Venda</h2>
+     <div class="grid md:grid-cols-3 gap-4 mb-6">
+      <div class="bg-green-50 rounded-xl p-4 border border-green-200">
+       <p class="text-gray-600 text-sm">Saldo Total</p>
+       <p class="text-3xl font-bold text-green-600" id="cashier-total">R$ 0,00</p>
+      </div>
+      <div class="bg-blue-50 rounded-xl p-4 border border-blue-200">
+       <p class="text-gray-600 text-sm">Vendas do Dia</p>
+       <p class="text-3xl font-bold text-blue-600" id="cashier-daily">R$ 0,00</p>
+      </div>
+      <div class="bg-purple-50 rounded-xl p-4 border border-purple-200">
+       <p class="text-gray-600 text-sm">Nº de Transações</p>
+       <p class="text-3xl font-bold text-purple-600" id="cashier-count">0</p>
+      </div>
+     </div>
+     <div class="bg-white rounded-2xl p-6 shadow-md">
+      <h3 class="font-semibold mb-4">Registrar Nova Venda</h3>
+      <div class="grid md:grid-cols-2 gap-4 mb-6">
+       <div><label class="block text-sm font-medium mb-2">Cliente *</label> <input id="cashier-client-name" type="text" placeholder="Nome do cliente" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Telefone</label> <input id="cashier-client-phone" type="tel" placeholder="(11) 9999-9999" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Produto *</label> <select id="cashier-product" class="w-full px-3 py-2 border rounded-lg focus-ring"> <option value="">Selecione um produto</option> </select>
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Quantidade *</label> <input id="cashier-quantity" type="number" placeholder="1" min="1" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Tipo de Consumo *</label> <select id="cashier-delivery-type" class="w-full px-3 py-2 border rounded-lg focus-ring"> <option value="No Local">🏪 No Local</option> <option value="Entrega">🚚 Entrega</option> </select>
+       </div>
+       <div id="delivery-date-field" style="display: none;"><label class="block text-sm font-medium mb-2">Data da Entrega *</label> <input id="cashier-delivery-date" type="date" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Forma de Pagamento</label> <select id="cashier-payment" class="w-full px-3 py-2 border rounded-lg focus-ring"> <option value="Dinheiro">💵 Dinheiro</option> <option value="Débito">🏧 Débito</option> <option value="Crédito">💳 Crédito</option> <option value="PIX">📱 PIX</option> </select>
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Valor (R$) *</label> <input id="cashier-amount" type="number" placeholder="0.00" step="0.01" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div class="md:col-span-2"><label class="block text-sm font-medium mb-2">Observações</label> <textarea id="cashier-notes" placeholder="Ex.: Sem açúcar, sem leite, etc" class="w-full px-3 py-2 border rounded-lg focus-ring" rows="2"></textarea>
+       </div>
+      </div><button id="cashier-add-btn" type="button" class="w-full bg-slate-600 hover:bg-slate-700 text-white py-3 rounded-lg font-semibold focus-ring transition"> ➕ Registrar Venda </button>
+     </div>
+     <h3 class="text-xl font-bold mt-6">Vendas Registradas</h3>
+     <div id="cashier-list" class="space-y-3"><!-- Vendas registradas dinamicamente -->
+     </div>
+     <div id="cashier-empty" class="bg-white rounded-xl p-8 text-center text-gray-500">
+      <p class="text-lg">Nenhuma venda registrada.</p>
+     </div>
+    </div>
+    <!-- PÁGINA PEDIDOS -->
+    <div id="orders" class="page-container flex-col gap-4 p-4 sm:p-6 max-w-7xl mx-auto w-full fade-in">
+     <h2 class="text-2xl font-bold">Gerenciamento de Pedidos</h2>
+     <div class="flex gap-2 mb-4"><button id="filter-all-orders" type="button" class="px-4 py-2 rounded-lg bg-slate-600 text-white hover:bg-slate-700 transition text-sm font-medium"> 📋 Todos </button> <button id="filter-preparing" type="button" class="px-4 py-2 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 transition text-sm font-medium"> ⏳ Em Preparo </button> <button id="filter-completed" type="button" class="px-4 py-2 rounded-lg bg-green-100 text-green-800 hover:bg-green-200 transition text-sm font-medium"> ✓ Concluídos </button> <button id="filter-canceled" type="button" class="px-4 py-2 rounded-lg bg-red-100 text-red-800 hover:bg-red-200 transition text-sm font-medium"> ✕ Cancelados </button>
+     </div>
+     <div id="orders-list" class="space-y-4"><!-- Pedidos listados dinamicamente -->
+     </div>
+     <div id="orders-empty" class="bg-white rounded-xl p-8 text-center text-gray-500">
+      <p class="text-lg">Nenhum pedido registrado.</p>
+     </div>
+    </div>
+    <!-- PÁGINA ENTREGAS -->
+    <div id="delivery" class="page-container flex-col gap-4 p-4 sm:p-6 max-w-7xl mx-auto w-full fade-in">
+     <h2 class="text-2xl font-bold">Pedidos para Entrega</h2>
+     <div class="grid md:grid-cols-3 gap-4 mb-6">
+      <div class="bg-blue-50 rounded-xl p-4 border border-blue-200">
+       <p class="text-gray-600 text-sm">Pendentes</p>
+       <p class="text-3xl font-bold text-blue-600" id="delivery-pending">0</p>
+      </div>
+      <div class="bg-green-50 rounded-xl p-4 border border-green-200">
+       <p class="text-gray-600 text-sm">Entregues</p>
+       <p class="text-3xl font-bold text-green-600" id="delivery-completed">0</p>
+      </div>
+      <div class="bg-red-50 rounded-xl p-4 border border-red-200">
+       <p class="text-gray-600 text-sm">Cancelados</p>
+       <p class="text-3xl font-bold text-red-600" id="delivery-canceled">0</p>
+      </div>
+     </div>
+     <div id="delivery-list" class="space-y-4"><!-- Entregas listadas dinamicamente -->
+     </div>
+     <div id="delivery-empty" class="bg-white rounded-xl p-8 text-center text-gray-500">
+      <p class="text-lg">Nenhum pedido de entrega pendente.</p>
+     </div>
+    </div>
+    <!-- PÁGINA PRODUTOS/CARDÁPIO (Gerenciamento) -->
+    <div id="products" class="page-container flex-col gap-4 p-4 sm:p-6 max-w-7xl mx-auto w-full fade-in">
+     <div class="flex justify-between items-center">
+      <h2 class="text-2xl font-bold">Cadastro de Produtos</h2><button id="toggle-product-form" type="button" class="px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg font-semibold transition"> ➕ Novo Produto </button>
+     </div>
+     <div id="product-form-container" class="bg-white rounded-2xl p-6 shadow-md hidden">
+      <div class="flex justify-between items-center mb-4">
+       <h3 class="font-semibold text-lg" id="product-form-title">Adicionar Novo Produto</h3><button id="close-product-form" type="button" class="text-gray-500 hover:text-gray-700 text-2xl">✕</button>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4 mb-4">
+       <div><label class="block text-sm font-medium mb-2">Nome *</label> <input id="product-name" type="text" placeholder="Ex.: Bolo de Chocolate" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Categoria *</label> <select id="product-category" class="w-full px-3 py-2 border rounded-lg focus-ring"> <option value="">Selecione</option> <option value="Bolos">Bolos</option> <option value="Cupcakes">Cupcakes</option> <option value="Docinhos">Docinhos</option> <option value="Tortas">Tortas</option> <option value="Pavês">Pavês</option> <option value="Brigadeiros">Brigadeiros</option> </select>
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Preço (R$) *</label> <input id="product-price" type="number" placeholder="0.00" step="0.01" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Fornecedor</label> <select id="product-supplier" class="w-full px-3 py-2 border rounded-lg focus-ring"> <option value="">Nenhum</option> </select>
+       </div>
+       <div class="md:col-span-2"><label class="block text-sm font-medium mb-2">Descrição</label> <textarea id="product-description" placeholder="Ex.: Bolo cremoso com cobertura de calda de chocolate" class="w-full px-3 py-2 border rounded-lg focus-ring" rows="3"></textarea>
+       </div>
+       <div class="md:col-span-2"><label class="block text-sm font-medium mb-2">Modo de Preparo</label> <textarea id="product-recipe" placeholder="Descreva o passo a passo..." class="w-full px-3 py-2 border rounded-lg focus-ring" rows="3"></textarea>
+       </div>
+       <div class="md:col-span-2"><label class="flex items-center gap-2"> <input id="product-available" type="checkbox" checked class="w-4 h-4 focus-ring"> <span class="text-sm font-medium">Disponível</span> </label>
+       </div>
+      </div>
+      <div class="flex gap-3"><button id="add-product-btn" type="button" class="flex-1 bg-slate-600 hover:bg-slate-700 text-white py-2 rounded-lg font-semibold focus-ring transition"> ✓ Salvar Produto </button> <button id="cancel-product-btn" type="button" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 rounded-lg font-semibold focus-ring transition"> Cancelar </button>
+      </div><input type="hidden" id="product-edit-id" value="">
+     </div>
+     <h3 class="text-xl font-bold">Produtos Cadastrados</h3>
+     <div id="products-list" class="space-y-3"><!-- Lista de produtos -->
+     </div>
+     <div id="products-empty" class="bg-white rounded-xl p-8 text-center text-gray-500">
+      <p class="text-lg">Nenhum produto cadastrado. Adicione um acima!</p>
+     </div>
+    </div>
+    <!-- PÁGINA FUNCIONÁRIOS -->
+    <div id="employees" class="page-container flex-col gap-4 p-4 sm:p-6 max-w-7xl mx-auto w-full fade-in">
+     <div class="flex justify-between items-center">
+      <h2 class="text-2xl font-bold">Gerenciamento de Funcionários</h2><button id="toggle-employee-form" type="button" class="px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg font-semibold transition"> ➕ Novo Funcionário </button>
+     </div>
+     <div id="employee-form-container" class="bg-white rounded-2xl p-6 shadow-md hidden">
+      <div class="flex justify-between items-center mb-4">
+       <h3 class="font-semibold text-lg" id="employee-form-title">Adicionar Funcion����rio</h3><button id="close-employee-form" type="button" class="text-gray-500 hover:text-gray-700 text-2xl">✕</button>
+      </div>
+      <div class="grid md:grid-cols-3 gap-4 mb-4">
+       <div><label class="block text-sm font-medium mb-2">Nome *</label> <input id="employee-name" type="text" placeholder="Ex.: Maria Silva" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">CPF *</label> <input id="employee-cpf" type="text" placeholder="000.000.000-00" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Cargo *</label> <select id="employee-role" class="w-full px-3 py-2 border rounded-lg focus-ring"> <option value="">Selecione</option> <option value="Confeiteiro">Confeiteiro</option> <option value="Vendedor">Vendedor</option> <option value="Entregador">Entregador</option> <option value="Gerente">Gerente</option> <option value="Auxiliar">Auxiliar</option> </select>
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Salário (R$) *</label> <input id="employee-salary" type="number" placeholder="0.00" step="0.01" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Telefone</label> <input id="employee-phone" type="tel" placeholder="(11) 9999-9999" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Status</label> <select id="employee-status" class="w-full px-3 py-2 border rounded-lg focus-ring"> <option value="Ativo">Ativo</option> <option value="Inativo">Inativo</option> <option value="Licença">Licença</option> </select>
+       </div>
+      </div>
+      <div class="flex gap-3"><button id="add-employee-btn" type="button" class="flex-1 bg-slate-600 hover:bg-slate-700 text-white py-2 rounded-lg font-semibold focus-ring transition"> ✓ Salvar Funcionário </button> <button id="cancel-employee-btn" type="button" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 rounded-lg font-semibold focus-ring transition"> Cancelar </button>
+      </div><input type="hidden" id="employee-edit-id" value="">
+     </div>
+     <h3 class="text-xl font-bold">Funcionários</h3>
+     <div id="employees-list" class="grid gap-4"><!-- Lista de funcionários -->
+     </div>
+     <div id="employees-empty" class="bg-white rounded-xl p-8 text-center text-gray-500">
+      <p class="text-lg">Nenhum funcionário cadastrado.</p>
+     </div>
+    </div>
+    <!-- PÁGINA FORNECEDORES -->
+    <div id="suppliers" class="page-container flex-col gap-4 p-4 sm:p-6 max-w-7xl mx-auto w-full fade-in">
+     <div class="flex justify-between items-center">
+      <h2 class="text-2xl font-bold">Gerenciamento de Fornecedores</h2><button id="toggle-supplier-form" type="button" class="px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg font-semibold transition"> ➕ Novo Fornecedor </button>
+     </div>
+     <div id="supplier-form-container" class="bg-white rounded-2xl p-6 shadow-md hidden">
+      <div class="flex justify-between items-center mb-4">
+       <h3 class="font-semibold text-lg" id="supplier-form-title">Adicionar Fornecedor</h3><button id="close-supplier-form" type="button" class="text-gray-500 hover:text-gray-700 text-2xl">✕</button>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4 mb-4">
+       <div><label class="block text-sm font-medium mb-2">Nome da Empresa *</label> <input id="supplier-name" type="text" placeholder="Ex.: Distribuidora XYZ" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">CNPJ</label> <input id="supplier-cnpj" type="text" placeholder="00.000.000/0000-00" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Contato *</label> <input id="supplier-contact" type="text" placeholder="Nome do contato" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Telefone *</label> <input id="supplier-phone" type="tel" placeholder="(11) 9999-9999" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Email</label> <input id="supplier-email" type="email" placeholder="contato@empresa.com" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Tipo de Insumo *</label> <input id="supplier-type" type="text" placeholder="Ex.: Farinha, Ovos, Chocolate, etc" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+      </div>
+      <div class="flex gap-3"><button id="add-supplier-btn" type="button" class="flex-1 bg-slate-600 hover:bg-slate-700 text-white py-2 rounded-lg font-semibold focus-ring transition"> ✓ Salvar Fornecedor </button> <button id="cancel-supplier-btn" type="button" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 rounded-lg font-semibold focus-ring transition"> Cancelar </button>
+      </div><input type="hidden" id="supplier-edit-id" value="">
+     </div>
+     <h3 class="text-xl font-bold">Fornecedores</h3>
+     <div id="suppliers-list" class="grid gap-4"><!-- Lista de fornecedores -->
+     </div>
+     <div id="suppliers-empty" class="bg-white rounded-xl p-8 text-center text-gray-500">
+      <p class="text-lg">Nenhum fornecedor cadastrado.</p>
+     </div>
+    </div>
+    <!-- PÁGINA CLIENTES -->
+    <div id="customers" class="page-container flex-col gap-4 p-4 sm:p-6 max-w-7xl mx-auto w-full fade-in">
+     <div class="flex justify-between items-center">
+      <h2 class="text-2xl font-bold">Gestão de Clientes</h2><button id="toggle-customer-form" type="button" class="px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg font-semibold transition"> ➕ Novo Cliente </button>
+     </div>
+     <div id="customer-form-container" class="bg-white rounded-2xl p-6 shadow-md hidden">
+      <div class="flex justify-between items-center mb-4">
+       <h3 class="font-semibold text-lg" id="customer-form-title">Adicionar Cliente</h3><button id="close-customer-form" type="button" class="text-gray-500 hover:text-gray-700 text-2xl">✕</button>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4 mb-4">
+       <div><label class="block text-sm font-medium mb-2">Nome *</label> <input id="customer-name" type="text" placeholder="Ex.: Maria Silva" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Telefone *</label> <input id="customer-phone" type="tel" placeholder="(11) 98765-4321" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Endereço *</label> <input id="customer-address" type="text" placeholder="Ex.: Rua das Flores, 123" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Data de Nascimento</label> <input id="customer-birth-date" type="date" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div class="md:col-span-2"><label class="block text-sm font-medium mb-2">Tipo de Prospecção</label> <select id="customer-prospecting" class="w-full px-3 py-2 border rounded-lg focus-ring"> <option value="">Selecione</option> <option value="Novo">🆕 Novo</option> <option value="Habitual">⭐ Habitual</option> <option value="VIP">👑 VIP</option> <option value="Frio">❄️ Frio</option> <option value="Morno">🌤️ Morno</option> </select>
+       </div>
+       <div class="md:col-span-2"><label class="block text-sm font-medium mb-2">Observações</label> <textarea id="customer-notes" placeholder="Notas adicionais..." class="w-full px-3 py-2 border rounded-lg focus-ring" rows="2"></textarea>
+       </div>
+      </div>
+      <div class="flex gap-3"><button id="add-customer-btn" type="button" class="flex-1 bg-slate-600 hover:bg-slate-700 text-white py-2 rounded-lg font-semibold focus-ring transition"> ✓ Salvar Cliente </button> <button id="cancel-customer-btn" type="button" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 rounded-lg font-semibold focus-ring transition"> Cancelar </button>
+      </div><input type="hidden" id="customer-edit-id" value="">
+     </div>
+     <h3 class="text-xl font-bold">Clientes Cadastrados</h3>
+     <div id="customers-list" class="space-y-3"><!-- Lista de clientes -->
+     </div>
+     <div id="customers-empty" class="bg-white rounded-xl p-8 text-center text-gray-500">
+      <p class="text-lg">Nenhum cliente cadastrado.</p>
+     </div>
+    </div>
+    <!-- PÁGINA CARGOS -->
+    <div id="roles" class="page-container flex-col gap-4 p-4 sm:p-6 max-w-7xl mx-auto w-full fade-in">
+     <div class="flex justify-between items-center">
+      <h2 class="text-2xl font-bold">Gestão de Cargos</h2><button id="toggle-role-form" type="button" class="px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg font-semibold transition"> ➕ Novo Cargo </button>
+     </div>
+     <div id="role-form-container" class="bg-white rounded-2xl p-6 shadow-md hidden">
+      <div class="flex justify-between items-center mb-4">
+       <h3 class="font-semibold text-lg" id="role-form-title">Adicionar Cargo</h3><button id="close-role-form" type="button" class="text-gray-500 hover:text-gray-700 text-2xl">✕</button>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4 mb-4">
+       <div><label class="block text-sm font-medium mb-2">Nome do Cargo *</label> <input id="role-name" type="text" placeholder="Ex.: Confeiteiro" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Salário Inicial (R$)</label> <input id="role-salary" type="number" placeholder="0.00" step="0.01" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div class="md:col-span-2"><label class="block text-sm font-medium mb-2">Descrição</label> <textarea id="role-description" placeholder="Descreva as responsabilidades..." class="w-full px-3 py-2 border rounded-lg focus-ring" rows="3"></textarea>
+       </div>
+      </div>
+      <div class="flex gap-3"><button id="add-role-btn" type="button" class="flex-1 bg-slate-600 hover:bg-slate-700 text-white py-2 rounded-lg font-semibold focus-ring transition"> ✓ Salvar Cargo </button> <button id="cancel-role-btn" type="button" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 rounded-lg font-semibold focus-ring transition"> Cancelar </button>
+      </div><input type="hidden" id="role-edit-id" value="">
+     </div>
+     <h3 class="text-xl font-bold">Cargos Cadastrados</h3>
+     <div id="roles-list" class="grid md:grid-cols-2 gap-4"><!-- Lista de cargos -->
+     </div>
+     <div id="roles-empty" class="bg-white rounded-xl p-8 text-center text-gray-500">
+      <p class="text-lg">Nenhum cargo cadastrado.</p>
+     </div>
+    </div>
+    <!-- PÁGINA CATEGORIAS -->
+    <div id="categories" class="page-container flex-col gap-4 p-4 sm:p-6 max-w-7xl mx-auto w-full fade-in">
+     <div class="flex justify-between items-center">
+      <h2 class="text-2xl font-bold">Gestão de Categorias</h2><button id="toggle-category-form" type="button" class="px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg font-semibold transition"> ➕ Nova Categoria </button>
+     </div>
+     <div id="category-form-container" class="bg-white rounded-2xl p-6 shadow-md hidden">
+      <div class="flex justify-between items-center mb-4">
+       <h3 class="font-semibold text-lg" id="category-form-title">Adicionar Categoria</h3><button id="close-category-form" type="button" class="text-gray-500 hover:text-gray-700 text-2xl">✕</button>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4 mb-4">
+       <div><label class="block text-sm font-medium mb-2">Nome da Categoria *</label> <input id="category-name" type="text" placeholder="Ex.: Bolos" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div><label class="block text-sm font-medium mb-2">Emoji / Ícone</label> <input id="category-icon" type="text" placeholder="Ex.: 🎂" maxlength="2" class="w-full px-3 py-2 border rounded-lg focus-ring">
+       </div>
+       <div class="md:col-span-2"><label class="block text-sm font-medium mb-2">Descrição</label> <textarea id="category-description" placeholder="Descreva a categoria..." class="w-full px-3 py-2 border rounded-lg focus-ring" rows="2"></textarea>
+       </div>
+      </div>
+      <div class="flex gap-3"><button id="add-category-btn" type="button" class="flex-1 bg-slate-600 hover:bg-slate-700 text-white py-2 rounded-lg font-semibold focus-ring transition"> ✓ Salvar Categoria </button> <button id="cancel-category-btn" type="button" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 rounded-lg font-semibold focus-ring transition"> Cancelar </button>
+      </div><input type="hidden" id="category-edit-id" value="">
+     </div>
+     <h3 class="text-xl font-bold">Categorias Cadastradas</h3>
+     <div id="categories-list" class="grid md:grid-cols-3 gap-4"><!-- Lista de categorias -->
+     </div>
+     <div id="categories-empty" class="bg-white rounded-xl p-8 text-center text-gray-500">
+      <p class="text-lg">Nenhuma categoria cadastrada.</p>
+     </div>
+    </div>
+   </main>
+  </div>
+  <!-- Modal de confirmação -->
+  <div id="confirm-modal" class="hidden fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-4">
+   <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl">
+    <h3 id="confirm-title" class="font-bold text-lg mb-4"></h3>
+    <p id="confirm-message" class="text-gray-700 mb-6"></p>
+    <div class="flex gap-3"><button id="confirm-cancel" type="button" class="flex-1 px-4 py-2 border rounded-lg hover:bg-gray-50 transition"> Cancelar </button> <button id="confirm-ok" type="button" class="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition"> Confirmar </button>
+    </div>
+   </div>
+  </div>
+  <!-- Modal de receita -->
+  <div id="recipe-modal" class="hidden fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-4">
+   <div class="bg-white rounded-2xl p-6 max-w-2xl w-full shadow-xl max-h-screen overflow-auto">
+    <div class="flex justify-between items-start mb-4">
+     <h3 id="recipe-title" class="font-bold text-2xl"></h3><button id="recipe-close" type="button" class="text-gray-500 hover:text-gray-700 text-2xl">✕</button>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6 mb-6">
+     <div>
+      <p class="text-sm text-gray-600 mb-1">Categoria</p>
+      <p id="recipe-category" class="font-semibold"></p>
+     </div>
+     <div>
+      <p class="text-sm text-gray-600 mb-1">Preço</p>
+      <p id="recipe-price" class="font-bold text-lg text-slate-600"></p>
+     </div>
+    </div>
+    <div class="mb-6">
+     <h4 class="font-semibold mb-2">Descrição</h4>
+     <p id="recipe-description" class="text-gray-700"></p>
+    </div>
+    <div class="mb-6">
+     <h4 class="font-semibold mb-2">Modo de Preparo</h4>
+     <p id="recipe-text" class="text-gray-700 whitespace-pre-wrap"></p>
+    </div><button id="recipe-close-btn" type="button" class="w-full px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg transition"> Fechar </button>
+   </div>
+  </div>
+  <script>
+    // ===== DATA MANAGEMENT =====
+    let appState = {
+      currentPage: 'home',
+      allProducts: [],
+      allEmployees: [],
+      allSuppliers: [],
+      allOrders: [],
+      allCustomers: [],
+      allRoles: [],
+      allCategories: [],
+      ordersFilter: 'all',
+      initialDataLoaded: false,
+      currentUser: null
+    };
+
+    // ===== AUTHENTICATION =====
+    function loadUsers() {
+      const users = localStorage.getItem('bakery_users');
+      return users ? JSON.parse(users) : [];
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem('bakery_users', JSON.stringify(users));
+    }
+
+    function getCurrentUser() {
+      const user = localStorage.getItem('bakery_current_user');
+      return user ? JSON.parse(user) : null;
+    }
+
+    function saveCurrentUser(user) {
+      localStorage.setItem('bakery_current_user', JSON.stringify(user));
+    }
+
+    function showAuthMessage(message, isError = false) {
+      const msgDiv = document.getElementById('auth-message');
+      msgDiv.textContent = message;
+      msgDiv.className = 'mt-4 p-3 rounded-lg text-sm';
+      msgDiv.classList.remove('hidden');
+      msgDiv.classList.add(isError ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700');
+      setTimeout(() => msgDiv.classList.add('hidden'), 3000);
+    }
+
+    function hideAuthScreen() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('navbar').classList.remove('hidden');
+    }
+
+    function showAuthScreen() {
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('navbar').classList.add('hidden');
+    }
+
+    const defaultConfig = {
+      app_title: "Doceria Encanto"
+    };
+
+    // Sample data to create on first load
+    const sampleData = {
+      products: [
+        { name: 'Bolo de Chocolate', category: 'Bolos', price: 45.00, description: 'Bolo cremoso com cobertura de calda de chocolate', recipe: '1. Misturar 2 xícaras de farinha\n2. Adicionar 3 ovos\n3. Colocar 200g de chocolate derretido\n4. Bater bem\n5. Assar a 180°C por 30 minutos' },
+        { name: 'Brigadeiro', category: 'Brigadeiros', price: 1.50, description: 'Brigadeiro tradicional feito no tacho', recipe: '1. Colocar 1 lata de leite condensado\n2. Adicionar 3 colheres de chocolate em pó\n3. Mexer constantemente por 10-15 minutos\n4. Deixar esfriar\n5. Enrolar e passar em granulado' },
+        { name: 'Cupcake de Baunilha', category: 'Cupcakes', price: 6.00, description: 'Cupcake macio de baunilha com cobertura de calda', recipe: '1. Preparar a massa\n2. Distribuir em forminhas\n3. Assar a 175°C por 15 minutos\n4. Deixar esfriar\n5. Cobrir com cobertura de baunilha' },
+        { name: 'Torta de Morango', category: 'Tortas', price: 50.00, description: 'Torta com morangos frescos e calda vermelha', recipe: '1. Preparar a massa de biscoito\n2. Colocar creme no fundo\n3. Distribuir morangos\n4. Cobrir com calda de morango\n5. Refrigerar por 2 horas' },
+        { name: 'Pavê de Chocolate', category: 'Pavês', price: 35.00, description: 'Pavê tradicional com biscoitos e chocolate', recipe: '1. Embarcar biscoitos em café\n2. Montar camadas alternadas\n3. Alternar biscoito com creme de chocolate\n4. Finalizar com chocolate ralado\n5. Refrigerar 4 horas' },
+        { name: 'Eclair de Café', category: 'Docinhos', price: 8.00, description: 'Eclair crocante recheado com creme de café', recipe: '1. Preparar massa choux\n2. Assar em forma de bastão\n3. Cortar ao meio\n4. Rechear com creme de café\n5. Cobrir com cobertura de café' }
+      ],
+      employees: [
+        { name: 'Maria Silva', cpf: '123.456.789-00', role: 'Confeiteiro', salary: 2500.00, phone: '(11) 98765-4321', status: 'Ativo' },
+        { name: 'João Santos', cpf: '987.654.321-00', role: 'Vendedor', salary: 1800.00, phone: '(11) 97654-3210', status: 'Ativo' },
+        { name: 'Ana Costa', cpf: '456.789.123-00', role: 'Entregador', salary: 2000.00, phone: '(11) 96543-2109', status: 'Ativo' }
+      ],
+      suppliers: [
+        { name: 'Distribuidora ABC', cnpj: '12.345.678/0001-90', contact: 'Pedro Oliveira', phone: '(11) 3456-7890', email: 'contato@abc.com', supply_type: 'Farinha, Açúcar, Ovos' },
+        { name: 'Chocolate Premium', cnpj: '98.765.432/0001-01', contact: 'Carla Mendes', phone: '(11) 2345-6789', email: 'vendas@choco.com', supply_type: 'Chocolate, Cobertura, Calda' }
+      ],
+      orders: [
+        { client_name: 'Cliente 1', client_phone: '(11) 99999-0001', name: 'Bolo de Chocolate', quantity: 1, total: 45.00, delivery_type: 'Entrega', delivery_date: new Date(Date.now() + 2*24*60*60*1000).toISOString().split('T')[0], payment: 'Dinheiro', status: 'Preparando', notes: 'Sem núcleo' },
+        { client_name: 'Cliente 2', client_phone: '(11) 99999-0002', name: 'Torta de Morango', quantity: 1, total: 50.00, delivery_type: 'No Local', delivery_date: new Date().toISOString().split('T')[0], payment: 'PIX', status: 'Concluído', notes: '' },
+        { client_name: 'Cliente 3', client_phone: '(11) 99999-0003', name: 'Pavê de Chocolate', quantity: 2, total: 70.00, delivery_type: 'Entrega', delivery_date: new Date(Date.now() + 1*24*60*60*1000).toISOString().split('T')[0], payment: 'Crédito', status: 'Preparando', notes: 'Extra doce' }
+      ]
+    };
+
+    // ===== ELEMENT SDK =====
+    async function initElementSdk() {
+      if (!window.elementSdk) return;
+
+      window.elementSdk.init({
+        defaultConfig: defaultConfig,
+        onConfigChange: async (config) => {
+          const titleEl = document.getElementById('app-title');
+          if (titleEl) titleEl.textContent = config.app_title || defaultConfig.app_title;
+        },
+        mapToCapabilities: () => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["app_title", config.app_title || defaultConfig.app_title]
+        ])
+      });
+    }
+
+    // ===== DATA SDK =====
+    async function initDataSdk() {
+      if (!window.dataSdk) return;
+
+      const handler = {
+        onDataChanged(data) {
+          appState.allProducts = data.filter(d => d.type === 'product') || [];
+          appState.allEmployees = data.filter(d => d.type === 'employee') || [];
+          appState.allSuppliers = data.filter(d => d.type === 'supplier') || [];
+          appState.allOrders = data.filter(d => d.type === 'order') || [];
+          appState.allCustomers = data.filter(d => d.type === 'customer') || [];
+          appState.allRoles = data.filter(d => d.type === 'role') || [];
+          appState.allCategories = data.filter(d => d.type === 'category') || [];
+          updateAllPages();
+        }
+      };
+
+      await window.dataSdk.init(handler);
+
+      // Create sample data on first load
+      if (appState.allProducts.length === 0 && !appState.initialDataLoaded) {
+        appState.initialDataLoaded = true;
+        
+        // Add sample products
+        for (const product of sampleData.products) {
+          await window.dataSdk.create({
+            id: Date.now().toString() + Math.random(),
+            type: 'product',
+            name: product.name,
+            category: product.category,
+            price: product.price,
+            description: product.description,
+            recipe: product.recipe,
+            available: true,
+            supplier_id: '',
+            created_at: new Date().toISOString()
+          });
+        }
+
+        // Add sample employees
+        for (const employee of sampleData.employees) {
+          await window.dataSdk.create({
+            id: Date.now().toString() + Math.random(),
+            type: 'employee',
+            name: employee.name,
+            cpf: employee.cpf,
+            role: employee.role,
+            salary: employee.salary,
+            phone: employee.phone,
+            status: employee.status,
+            created_at: new Date().toISOString()
+          });
+        }
+
+        // Add sample suppliers
+        for (const supplier of sampleData.suppliers) {
+          await window.dataSdk.create({
+            id: Date.now().toString() + Math.random(),
+            type: 'supplier',
+            name: supplier.name,
+            cnpj: supplier.cnpj,
+            contact: supplier.contact,
+            phone: supplier.phone,
+            email: supplier.email,
+            supply_type: supplier.supply_type,
+            created_at: new Date().toISOString()
+          });
+        }
+
+        // Add sample orders
+        for (const order of sampleData.orders) {
+          await window.dataSdk.create({
+            id: Date.now().toString() + Math.random(),
+            type: 'order',
+            client_name: order.client_name,
+            client_phone: order.client_phone,
+            name: order.name,
+            quantity: order.quantity,
+            total: order.total,
+            delivery_type: order.delivery_type,
+            delivery_date: order.delivery_date,
+            payment: order.payment,
+            status: order.status,
+            notes: order.notes,
+            items: JSON.stringify([{ name: order.name, qty: order.quantity }]),
+            created_at: new Date().toISOString()
+          });
+        }
+      }
+    }
+
+    // ===== NAVIGATION =====
+    function setupNavigation() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const page = btn.dataset.page;
+          switchPage(page);
+          document.querySelectorAll('.nav-btn').forEach(b => b.style.opacity = '0.7');
+          btn.style.opacity = '1';
+        });
+      });
+      document.querySelector('[data-page="home"]').style.opacity = '1';
+    }
+
+    function switchPage(pageName) {
+      document.querySelectorAll('.page-container').forEach(page => page.classList.remove('active'));
+      const page = document.getElementById(pageName);
+      if (page) {
+        page.classList.add('active');
+        appState.currentPage = pageName;
+        if (pageName === 'menu') renderMenuItems();
+        if (pageName === 'cashier') {
+          renderCashierProducts();
+          updateCashierStats();
+        }
+        if (pageName === 'orders') renderOrdersList();
+        if (pageName === 'delivery') renderDeliveryList();
+      }
+    }
+
+    // ===== CASHIER - SHOW/HIDE DELIVERY DATE =====
+    document.addEventListener('DOMContentLoaded', () => {
+      const deliveryTypeSelect = document.getElementById('cashier-delivery-type');
+      const deliveryDateField = document.getElementById('delivery-date-field');
+
+      deliveryTypeSelect.addEventListener('change', function() {
+        if (this.value === 'Entrega') {
+          deliveryDateField.style.display = 'block';
+          document.getElementById('cashier-delivery-date').required = true;
+        } else {
+          deliveryDateField.style.display = 'none';
+          document.getElementById('cashier-delivery-date').required = false;
+        }
+      });
+    });
+
+    // ===== PRODUCTS =====
+    async function addProduct() {
+      const id = document.getElementById('product-edit-id').value;
+      const name = document.getElementById('product-name').value.trim();
+      const category = document.getElementById('product-category').value;
+      const price = parseFloat(document.getElementById('product-price').value);
+      const description = document.getElementById('product-description').value.trim();
+      const recipe = document.getElementById('product-recipe').value.trim();
+      const available = document.getElementById('product-available').checked;
+
+      if (!name || !category || !price) {
+        alert('Preencha os campos obrigatórios!');
+        return;
+      }
+
+      if (id) {
+        // Modo edição
+        const product = appState.allProducts.find(p => p.id === id);
+        if (!product) return;
+
+        const updatedProduct = {
+          ...product,
+          name: name,
+          category: category,
+          price: price,
+          description: description,
+          recipe: recipe || 'Sem receita cadastrada',
+          available: available
+        };
+
+        const result = await window.dataSdk.update(updatedProduct);
+        if (result.isOk) {
+          clearProductForm();
+          closeProductForm();
+        }
+      } else {
+        // Modo criação
+        const product = {
+          id: Date.now().toString(),
+          type: 'product',
+          name: name,
+          category: category,
+          price: price,
+          description: description,
+          recipe: recipe || 'Sem receita cadastrada',
+          available: available,
+          supplier_id: '',
+          created_at: new Date().toISOString()
+        };
+
+        const result = await window.dataSdk.create(product);
+        if (result.isOk) {
+          clearProductForm();
+          closeProductForm();
+        }
+      }
+    }
+
+    function editProduct(productId) {
+      const product = appState.allProducts.find(p => p.id === productId);
+      if (!product) return;
+
+      document.getElementById('product-edit-id').value = product.id;
+      document.getElementById('product-name').value = product.name;
+      document.getElementById('product-category').value = product.category;
+      document.getElementById('product-price').value = product.price;
+      document.getElementById('product-description').value = product.description || '';
+      document.getElementById('product-recipe').value = product.recipe || '';
+      document.getElementById('product-available').checked = product.available;
+      
+      document.getElementById('product-form-title').textContent = 'Editar Produto';
+      document.getElementById('product-form-container').classList.remove('hidden');
+      document.getElementById('product-name').focus();
+    }
+
+    function clearProductForm() {
+      document.getElementById('product-edit-id').value = '';
+      document.getElementById('product-name').value = '';
+      document.getElementById('product-category').value = '';
+      document.getElementById('product-price').value = '';
+      document.getElementById('product-description').value = '';
+      document.getElementById('product-recipe').value = '';
+      document.getElementById('product-available').checked = true;
+      document.getElementById('product-form-title').textContent = 'Adicionar Novo Produto';
+    }
+
+    function openProductForm() {
+      clearProductForm();
+      document.getElementById('product-form-container').classList.remove('hidden');
+    }
+
+    function closeProductForm() {
+      document.getElementById('product-form-container').classList.add('hidden');
+      clearProductForm();
+    }
+
+    async function deleteProduct(productId) {
+      const product = appState.allProducts.find(p => p.id === productId);
+      if (!product) return;
+      await window.dataSdk.delete(product);
+    }
+
+    function renderProductsList() {
+      const container = document.getElementById('products-list');
+      const empty = document.getElementById('products-empty');
+
+      if (appState.allProducts.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      container.innerHTML = appState.allProducts.map(p => `
+        <div class="bg-white rounded-xl p-4 shadow flex justify-between items-start gap-4">
+          <div class="flex-1">
+            <h4 class="font-bold text-lg">${p.name}</h4>
+            <p class="text-sm text-gray-600 mb-1">${p.category}</p>
+            <p class="text-xs text-gray-500 mb-2">${p.description || 'Sem descrição'}</p>
+            <div class="flex gap-3 items-center">
+              <span class="text-lg font-bold text-slate-600">R$ ${p.price.toFixed(2)}</span>
+              <span class="text-xs px-2 py-1 rounded-full ${p.available ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                ${p.available ? '✓ Disponível' : '✗ Indisponível'}
+              </span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2">
+            <button onclick="editProduct('${p.id}')" type="button" class="px-3 py-1 bg-blue-100 text-blue-600 rounded hover:bg-blue-200 text-sm font-medium">
+              ✏️ Editar
+            </button>
+            <button onclick="showDeleteConfirm('product', '${p.id}', '${p.name}')" type="button" class="px-3 py-1 bg-red-100 text-red-600 rounded hover:bg-red-200 text-sm font-medium">
+              ✕ Remover
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderMenuItems() {
+      const container = document.getElementById('menu-list');
+      const empty = document.getElementById('menu-empty');
+
+      const available = appState.allProducts.filter(p => p.available);
+      if (available.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      container.innerHTML = available.map(p => `
+        <div class="bg-white rounded-2xl p-4 shadow-md overflow-hidden hover:shadow-lg transition">
+          <div class="mb-3">
+            <h3 class="font-bold text-lg text-amber-700">${p.name}</h3>
+            <p class="text-xs text-gray-500 mb-2">${p.category}</p>
+          </div>
+          <p class="text-sm text-gray-700 mb-3">${p.description || 'Delicioso!'}</p>
+          <div class="flex justify-between items-center bg-slate-100 p-3 rounded-lg mb-3">
+            <span class="font-bold text-lg text-slate-600">R$ ${p.price.toFixed(2)}</span>
+            <span class="text-2xl">🧁</span>
+          </div>
+          <button onclick="showRecipeModalById('${p.id}')" type="button" class="w-full px-3 py-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg text-sm font-semibold">
+            📖 Ver Receita
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // ===== RECIPE MODAL =====
+    function showRecipeModalById(productId) {
+      const product = appState.allProducts.find(p => p.id === productId);
+      if (!product) return;
+
+      document.getElementById('recipe-title').textContent = product.name;
+      document.getElementById('recipe-category').textContent = product.category;
+      document.getElementById('recipe-price').textContent = 'R$ ' + product.price.toFixed(2);
+      document.getElementById('recipe-description').textContent = product.description || 'Sem descrição';
+      document.getElementById('recipe-text').textContent = product.recipe || 'Sem receita cadastrada';
+      document.getElementById('recipe-modal').classList.remove('hidden');
+    }
+
+    // ===== CASHIER =====
+    function renderCashierProducts() {
+      const select = document.getElementById('cashier-product');
+      select.innerHTML = '<option value="">Selecione um produto</option>' + 
+        appState.allProducts.map(p => `<option value="${p.id}" data-price="${p.price}">${p.name} - R$ ${p.price.toFixed(2)}</option>`).join('');
+      
+      select.addEventListener('change', function() {
+        const option = this.options[this.selectedIndex];
+        if (option.value) {
+          document.getElementById('cashier-amount').value = option.dataset.price;
+        }
+      });
+    }
+
+    async function addCashierSale() {
+      const clientName = document.getElementById('cashier-client-name').value.trim();
+      const clientPhone = document.getElementById('cashier-client-phone').value.trim();
+      const productId = document.getElementById('cashier-product').value;
+      const quantity = parseInt(document.getElementById('cashier-quantity').value);
+      const amount = parseFloat(document.getElementById('cashier-amount').value);
+      const deliveryType = document.getElementById('cashier-delivery-type').value;
+      const deliveryDate = document.getElementById('cashier-delivery-date').value;
+      const payment = document.getElementById('cashier-payment').value;
+
+      if (!clientName || !productId || !quantity || !amount) {
+        alert('Preencha todos os campos obrigatórios!');
+        return;
+      }
+
+      if (deliveryType === 'Entrega' && !deliveryDate) {
+        alert('Informe a data de entrega!');
+        return;
+      }
+
+      const product = appState.allProducts.find(p => p.id === productId);
+      
+      const order = {
+        id: Date.now().toString(),
+        type: 'order',
+        client_name: clientName,
+        client_phone: clientPhone,
+        name: product.name,
+        price: amount,
+        quantity: quantity,
+        total: amount,
+        delivery_type: deliveryType,
+        delivery_date: deliveryDate || new Date().toISOString().split('T')[0],
+        payment: payment,
+        status: 'Preparando',
+        notes: document.getElementById('cashier-notes').value,
+        created_at: new Date().toISOString(),
+        items: JSON.stringify([{ name: product.name, qty: quantity }])
+      };
+
+      const result = await window.dataSdk.create(order);
+      if (result.isOk) {
+        document.getElementById('cashier-client-name').value = '';
+        document.getElementById('cashier-client-phone').value = '';
+        document.getElementById('cashier-product').value = '';
+        document.getElementById('cashier-quantity').value = '1';
+        document.getElementById('cashier-amount').value = '';
+        document.getElementById('cashier-delivery-type').value = 'No Local';
+        document.getElementById('cashier-delivery-date').value = '';
+        document.getElementById('cashier-payment').value = 'Dinheiro';
+        document.getElementById('cashier-notes').value = '';
+        document.getElementById('delivery-date-field').style.display = 'none';
+        
+        alert('✓ Venda registrada com sucesso!');
+        updateCashierStats();
+      }
+    }
+
+    function updateCashierStats() {
+      const total = appState.allOrders.reduce((sum, o) => sum + o.total, 0);
+      const today = new Date().toDateString();
+      const dailyOrders = appState.allOrders.filter(o => new Date(o.created_at).toDateString() === today);
+      const dailyTotal = dailyOrders.reduce((sum, o) => sum + o.total, 0);
+
+      document.getElementById('cashier-total').textContent = 'R$ ' + total.toFixed(2);
+      document.getElementById('cashier-daily').textContent = 'R$ ' + dailyTotal.toFixed(2);
+      document.getElementById('cashier-count').textContent = appState.allOrders.length;
+      
+      renderCashierSalesList();
+    }
+
+    function renderCashierSalesList() {
+      const container = document.getElementById('cashier-list');
+      const empty = document.getElementById('cashier-empty');
+
+      if (appState.allOrders.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      container.innerHTML = appState.allOrders.map(order => `
+        <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 ${order.delivery_type === 'Entrega' ? 'border-blue-500' : 'border-green-500'}">
+          <div class="grid md:grid-cols-5 gap-3 items-center">
+            <div>
+              <p class="text-xs text-gray-600 font-semibold">CLIENTE</p>
+              <p class="font-bold text-sm">${order.client_name}</p>
+              <p class="text-xs text-gray-500">${order.client_phone}</p>
+            </div>
+            <div>
+              <p class="text-xs text-gray-600 font-semibold">PRODUTO</p>
+              <p class="font-bold text-sm">${order.name}</p>
+              <p class="text-xs text-gray-500">Qt: ${order.quantity}x</p>
+            </div>
+            <div>
+              <p class="text-xs text-gray-600 font-semibold">TIPO</p>
+              <p class="font-bold text-sm">${order.delivery_type === 'Entrega' ? '🚚 Entrega' : '🏪 Local'}</p>
+              <p class="text-xs text-gray-500">${order.payment}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs text-gray-600 font-semibold">VALOR</p>
+              <p class="font-bold text-lg text-slate-600">R$ ${order.total.toFixed(2)}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs text-gray-600 font-semibold">HORÁRIO</p>
+              <p class="font-bold text-sm">${new Date(order.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</p>
+              <button onclick="showDeleteConfirm('order', '${order.id}', '${order.client_name}')" type="button" class="text-xs text-red-600 hover:text-red-800 mt-1">
+                ✕ Remover
+              </button>
+            </div>
+          </div>
+          ${order.notes ? `<div class="mt-2 pt-2 border-t text-xs text-gray-600"><strong>📝 Obs:</strong> ${order.notes}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // ===== ORDERS PAGE =====
+    function renderOrdersList() {
+      const container = document.getElementById('orders-list');
+      const empty = document.getElementById('orders-empty');
+
+      let ordersToShow = appState.allOrders;
+      
+      if (appState.ordersFilter === 'preparing') {
+        ordersToShow = appState.allOrders.filter(o => o.status === 'Preparando');
+      } else if (appState.ordersFilter === 'completed') {
+        ordersToShow = appState.allOrders.filter(o => o.status === 'Concluído');
+      } else if (appState.ordersFilter === 'canceled') {
+        ordersToShow = appState.allOrders.filter(o => o.status === 'Cancelado');
+      }
+
+      if (ordersToShow.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      container.innerHTML = ordersToShow.map(order => {
+        const canChangeStatus = order.status === 'Preparando';
+        const statusClass = order.status === 'Preparando' ? 'status-preparing' : 
+                           order.status === 'Concluído' ? 'status-completed' : 'status-canceled';
+
+        return `
+          <div class="bg-white rounded-lg p-6 shadow border-l-4 ${order.status === 'Cancelado' ? 'border-red-500' : order.status === 'Concluído' ? 'border-green-500' : 'border-amber-500'}">
+            <div class="grid md:grid-cols-3 gap-4 mb-4">
+              <div>
+                <p class="text-gray-600 text-sm">Cliente</p>
+                <p class="font-bold text-lg">${order.client_name}</p>
+                <p class="text-xs text-gray-500">${order.client_phone}</p>
+              </div>
+              <div>
+                <p class="text-gray-600 text-sm">Produto</p>
+                <p class="font-bold text-lg">${order.name}</p>
+                <p class="text-xs text-gray-500">Qt: ${order.quantity}x</p>
+              </div>
+              <div class="text-right">
+                <p class="text-gray-600 text-sm">Total</p>
+                <p class="font-bold text-lg text-slate-600">R$ ${order.total.toFixed(2)}</p>
+              </div>
+            </div>
+
+            <div class="mb-4 pb-4 border-b">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-sm font-medium">Status:</span>
+                <span class="status-badge ${statusClass}">${order.status}</span>
+              </div>
+              ${order.delivery_type === 'Entrega' ? `
+                <p class="text-xs text-gray-600 mb-2">📅 Data Entrega: ${new Date(order.delivery_date).toLocaleDateString('pt-BR')}</p>
+              ` : `
+                <p class="text-xs text-gray-600 mb-2">🏪 Consumo no Local</p>
+              `}
+              ${order.notes ? `<p class="text-xs text-gray-600">📝 Obs: ${order.notes}</p>` : ''}
+            </div>
+
+            ${canChangeStatus ? `
+              <div class="flex gap-2">
+                <button onclick="updateOrderStatus('${order.id}', 'Concluído')" type="button" class="flex-1 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm font-medium transition">
+                  ✓ Concluído
+                </button>
+                <button onclick="updateOrderStatus('${order.id}', 'Cancelado')" type="button" class="flex-1 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm font-medium transition">
+                  ✕ Cancelar
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
+      const order = appState.allOrders.find(o => o.id === orderId);
+      if (!order) return;
+
+      const updatedOrder = {
+        ...order,
+        status: newStatus
+      };
+
+      const result = await window.dataSdk.update(updatedOrder);
+      if (result.isOk) {
+        renderOrdersList();
+        updateStats();
+      }
+    }
+
+    // ===== DELIVERY PAGE =====
+    function renderDeliveryList() {
+      const container = document.getElementById('delivery-list');
+      const empty = document.getElementById('delivery-empty');
+
+      const deliveryOrders = appState.allOrders.filter(o => o.delivery_type === 'Entrega');
+
+      if (deliveryOrders.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        updateDeliveryStats();
+        return;
+      }
+      empty.classList.add('hidden');
+
+      container.innerHTML = deliveryOrders.map(order => {
+        return `
+          <div class="bg-white rounded-lg p-6 shadow border-l-4 ${order.status === 'Cancelado' ? 'border-red-500' : order.status === 'Concluído' ? 'border-green-500' : 'border-blue-500'}">
+            <div class="grid md:grid-cols-4 gap-4 mb-4">
+              <div>
+                <p class="text-gray-600 text-sm">Cliente</p>
+                <p class="font-bold">${order.client_name}</p>
+                <p class="text-xs text-gray-500">${order.client_phone}</p>
+              </div>
+              <div>
+                <p class="text-gray-600 text-sm">Produto</p>
+                <p class="font-bold">${order.name}</p>
+                <p class="text-xs text-gray-500">Qt: ${order.quantity}x</p>
+              </div>
+              <div>
+                <p class="text-gray-600 text-sm">Data Entrega</p>
+                <p class="font-bold">${new Date(order.delivery_date).toLocaleDateString('pt-BR')}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-gray-600 text-sm">Status</p>
+                <span class="status-badge ${order.status === 'Cancelado' ? 'status-canceled' : order.status === 'Concluído' ? 'status-completed' : 'status-preparing'}">${order.status}</span>
+              </div>
+            </div>
+            ${order.notes ? `<p class="text-xs text-gray-600 bg-gray-50 p-2 rounded">📝 ${order.notes}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      updateDeliveryStats();
+    }
+
+    function updateDeliveryStats() {
+      const deliveryOrders = appState.allOrders.filter(o => o.delivery_type === 'Entrega');
+      const pending = deliveryOrders.filter(o => o.status === 'Preparando').length;
+      const completed = deliveryOrders.filter(o => o.status === 'Concluído').length;
+      const canceled = deliveryOrders.filter(o => o.status === 'Cancelado').length;
+
+      document.getElementById('delivery-pending').textContent = pending;
+      document.getElementById('delivery-completed').textContent = completed;
+      document.getElementById('delivery-canceled').textContent = canceled;
+    }
+
+    // ===== EMPLOYEES =====
+    async function addEmployee() {
+      const name = document.getElementById('employee-name').value.trim();
+      const cpf = document.getElementById('employee-cpf').value.trim();
+      const role = document.getElementById('employee-role').value;
+      const salary = parseFloat(document.getElementById('employee-salary').value);
+
+      if (!name || !cpf || !role || !salary) {
+        alert('Preencha os campos obrigatórios!');
+        return;
+      }
+
+      const employee = {
+        id: Date.now().toString(),
+        type: 'employee',
+        name: name,
+        cpf: cpf,
+        role: role,
+        salary: salary,
+        phone: document.getElementById('employee-phone').value,
+        status: document.getElementById('employee-status').value,
+        created_at: new Date().toISOString()
+      };
+
+      const result = await window.dataSdk.create(employee);
+      if (result.isOk) {
+        document.getElementById('employee-name').value = '';
+        document.getElementById('employee-cpf').value = '';
+        document.getElementById('employee-role').value = '';
+        document.getElementById('employee-salary').value = '';
+        document.getElementById('employee-phone').value = '';
+        document.getElementById('employee-status').value = 'Ativo';
+      }
+    }
+
+    async function deleteEmployee(employeeId) {
+      const employee = appState.allEmployees.find(e => e.id === employeeId);
+      if (!employee) return;
+      await window.dataSdk.delete(employee);
+    }
+
+    function renderEmployeesList() {
+      const container = document.getElementById('employees-list');
+      const empty = document.getElementById('employees-empty');
+
+      if (appState.allEmployees.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      container.innerHTML = appState.allEmployees.map(e => `
+        <div class="bg-white rounded-xl p-4 shadow">
+          <div class="grid md:grid-cols-2 gap-4 mb-4">
+            <div>
+              <h4 class="font-bold">${e.name}</h4>
+              <p class="text-sm text-gray-600">${e.role}</p>
+              <p class="text-xs text-gray-500">CPF: ${e.cpf}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-sm text-gray-600">Salário</p>
+              <p class="font-bold text-lg text-slate-600">R$ ${e.salary.toFixed(2)}</p>
+              <p class="text-xs px-2 py-1 rounded-full inline-block mt-2 ${e.status === 'Ativo' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}">
+                ${e.status}
+              </p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="editEmployee('${e.id}')" type="button" class="flex-1 px-3 py-1 bg-blue-100 text-blue-600 rounded hover:bg-blue-200 text-sm font-medium">
+              ✏️ Editar
+            </button>
+            <button onclick="showDeleteConfirm('employee', '${e.id}', '${e.name}')" type="button" class="flex-1 px-3 py-1 bg-red-100 text-red-600 rounded hover:bg-red-200 text-sm font-medium">
+              ✕ Remover
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ===== CUSTOMERS =====
+    async function addCustomer() {
+      const id = document.getElementById('customer-edit-id').value;
+      const name = document.getElementById('customer-name').value.trim();
+      const phone = document.getElementById('customer-phone').value.trim();
+      const address = document.getElementById('customer-address').value.trim();
+      const birthDate = document.getElementById('customer-birth-date').value;
+      const prospecting = document.getElementById('customer-prospecting').value;
+
+      if (!name || !phone || !address) {
+        alert('Preencha os campos obrigatórios!');
+        return;
+      }
+
+      if (id) {
+        // Edit mode
+        const customer = appState.allCustomers.find(c => c.id === id);
+        if (!customer) return;
+
+        const updatedCustomer = {
+          ...customer,
+          name: name,
+          phone: phone,
+          address: address,
+          birth_date: birthDate || '',
+          prospecting: prospecting || '',
+          notes: document.getElementById('customer-notes').value
+        };
+
+        const result = await window.dataSdk.update(updatedCustomer);
+        if (result.isOk) {
+          clearCustomerForm();
+          closeCustomerForm();
+        }
+      } else {
+        // Create mode
+        const customer = {
+          id: Date.now().toString(),
+          type: 'customer',
+          name: name,
+          phone: phone,
+          address: address,
+          birth_date: birthDate || '',
+          prospecting: prospecting || '',
+          notes: document.getElementById('customer-notes').value,
+          created_at: new Date().toISOString()
+        };
+
+        const result = await window.dataSdk.create(customer);
+        if (result.isOk) {
+          clearCustomerForm();
+          closeCustomerForm();
+        }
+      }
+    }
+
+    function editCustomer(customerId) {
+      const customer = appState.allCustomers.find(c => c.id === customerId);
+      if (!customer) return;
+
+      document.getElementById('customer-edit-id').value = customer.id;
+      document.getElementById('customer-name').value = customer.name;
+      document.getElementById('customer-phone').value = customer.phone;
+      document.getElementById('customer-address').value = customer.address;
+      document.getElementById('customer-birth-date').value = customer.birth_date || '';
+      document.getElementById('customer-prospecting').value = customer.prospecting || '';
+      document.getElementById('customer-notes').value = customer.notes || '';
+      
+      document.getElementById('customer-form-title').textContent = 'Editar Cliente';
+      document.getElementById('customer-form-container').classList.remove('hidden');
+      document.getElementById('customer-name').focus();
+    }
+
+    function clearCustomerForm() {
+      document.getElementById('customer-edit-id').value = '';
+      document.getElementById('customer-name').value = '';
+      document.getElementById('customer-phone').value = '';
+      document.getElementById('customer-address').value = '';
+      document.getElementById('customer-birth-date').value = '';
+      document.getElementById('customer-prospecting').value = '';
+      document.getElementById('customer-notes').value = '';
+      document.getElementById('customer-form-title').textContent = 'Adicionar Cliente';
+    }
+
+    function openCustomerForm() {
+      clearCustomerForm();
+      document.getElementById('customer-form-container').classList.remove('hidden');
+    }
+
+    function closeCustomerForm() {
+      document.getElementById('customer-form-container').classList.add('hidden');
+      clearCustomerForm();
+    }
+
+    async function deleteCustomer(customerId) {
+      const customer = appState.allCustomers.find(c => c.id === customerId);
+      if (!customer) return;
+      await window.dataSdk.delete(customer);
+    }
+
+    function renderCustomersList() {
+      const container = document.getElementById('customers-list');
+      const empty = document.getElementById('customers-empty');
+
+      if (appState.allCustomers.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const prospectingEmojis = {
+        'Novo': '🆕',
+        'Habitual': '⭐',
+        'VIP': '👑',
+        'Frio': '❄️',
+        'Morno': '🌤️'
+      };
+
+      container.innerHTML = appState.allCustomers.map(c => {
+        const birthDate = c.birth_date ? new Date(c.birth_date).toLocaleDateString('pt-BR') : 'Não informado';
+        const emoji = prospectingEmojis[c.prospecting] || '👤';
+
+        return `
+          <div class="bg-white rounded-lg p-4 shadow border-l-4 border-blue-500">
+            <div class="grid md:grid-cols-4 gap-3 mb-3">
+              <div>
+                <p class="text-xs text-gray-600 font-semibold">NOME</p>
+                <p class="font-bold">${c.name}</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-600 font-semibold">TELEFONE</p>
+                <p class="font-bold">${c.phone}</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-600 font-semibold">ENDEREÇO</p>
+                <p class="font-bold text-sm">${c.address}</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-600 font-semibold">DATA NASC.</p>
+                <p class="font-bold text-sm">${birthDate}</p>
+              </div>
+            </div>
+            <div class="mb-3 pb-3 border-b">
+              <span class="text-sm px-2 py-1 rounded-full bg-blue-100 text-blue-700 font-medium">
+                ${emoji} ${c.prospecting || 'Sem classificação'}
+              </span>
+              ${c.notes ? `<p class="text-xs text-gray-600 mt-2">📝 ${c.notes}</p>` : ''}
+            </div>
+            <div class="flex gap-2">
+              <button onclick="editCustomer('${c.id}')" type="button" class="flex-1 px-3 py-1 bg-blue-100 text-blue-600 rounded hover:bg-blue-200 text-sm font-medium">
+                ✏️ Editar
+              </button>
+              <button onclick="showDeleteConfirm('customer', '${c.id}', '${c.name}')" type="button" class="flex-1 px-3 py-1 bg-red-100 text-red-600 rounded hover:bg-red-200 text-sm font-medium">
+                ✕ Remover
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ===== ROLES =====
+    async function addRole() {
+      const id = document.getElementById('role-edit-id').value;
+      const name = document.getElementById('role-name').value.trim();
+      const salary = parseFloat(document.getElementById('role-salary').value) || 0;
+      const description = document.getElementById('role-description').value.trim();
+
+      if (!name) {
+        alert('Preencha o nome do cargo!');
+        return;
+      }
+
+      if (id) {
+        // Edit mode
+        const role = appState.allRoles.find(r => r.id === id);
+        if (!role) return;
+
+        const updatedRole = {
+          ...role,
+          name: name,
+          salary: salary,
+          description: description
+        };
+
+        const result = await window.dataSdk.update(updatedRole);
+        if (result.isOk) {
+          clearRoleForm();
+          closeRoleForm();
+        }
+      } else {
+        // Create mode
+        const role = {
+          id: Date.now().toString(),
+          type: 'role',
+          name: name,
+          salary: salary,
+          description: description,
+          created_at: new Date().toISOString()
+        };
+
+        const result = await window.dataSdk.create(role);
+        if (result.isOk) {
+          clearRoleForm();
+          closeRoleForm();
+        }
+      }
+    }
+
+    function editRole(roleId) {
+      const role = appState.allRoles.find(r => r.id === roleId);
+      if (!role) return;
+
+      document.getElementById('role-edit-id').value = role.id;
+      document.getElementById('role-name').value = role.name;
+      document.getElementById('role-salary').value = role.salary || '';
+      document.getElementById('role-description').value = role.description || '';
+      
+      document.getElementById('role-form-title').textContent = 'Editar Cargo';
+      document.getElementById('role-form-container').classList.remove('hidden');
+      document.getElementById('role-name').focus();
+    }
+
+    function clearRoleForm() {
+      document.getElementById('role-edit-id').value = '';
+      document.getElementById('role-name').value = '';
+      document.getElementById('role-salary').value = '';
+      document.getElementById('role-description').value = '';
+      document.getElementById('role-form-title').textContent = 'Adicionar Cargo';
+    }
+
+    function openRoleForm() {
+      clearRoleForm();
+      document.getElementById('role-form-container').classList.remove('hidden');
+    }
+
+    function closeRoleForm() {
+      document.getElementById('role-form-container').classList.add('hidden');
+      clearRoleForm();
+    }
+
+    async function deleteRole(roleId) {
+      const role = appState.allRoles.find(r => r.id === roleId);
+      if (!role) return;
+      await window.dataSdk.delete(role);
+    }
+
+    function renderRolesList() {
+      const container = document.getElementById('roles-list');
+      const empty = document.getElementById('roles-empty');
+
+      if (appState.allRoles.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      container.innerHTML = appState.allRoles.map(r => `
+        <div class="bg-white rounded-lg p-4 shadow">
+          <h4 class="font-bold text-lg mb-2">${r.name}</h4>
+          <div class="mb-3">
+            <p class="text-sm text-gray-600 mb-1">Salário Base</p>
+            <p class="text-2xl font-bold text-slate-600">R$ ${r.salary.toFixed(2)}</p>
+          </div>
+          ${r.description ? `<p class="text-sm text-gray-700 mb-3 p-2 bg-gray-50 rounded">${r.description}</p>` : ''}
+          <div class="flex gap-2">
+            <button onclick="editRole('${r.id}')" type="button" class="flex-1 px-3 py-1 bg-blue-100 text-blue-600 rounded hover:bg-blue-200 text-sm font-medium">
+              ✏️ Editar
+            </button>
+            <button onclick="showDeleteConfirm('role', '${r.id}', '${r.name}')" type="button" class="flex-1 px-3 py-1 bg-red-100 text-red-600 rounded hover:bg-red-200 text-sm font-medium">
+              ✕ Remover
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ===== CATEGORIES =====
+    async function addCategory() {
+      const id = document.getElementById('category-edit-id').value;
+      const name = document.getElementById('category-name').value.trim();
+      const icon = document.getElementById('category-icon').value.trim();
+      const description = document.getElementById('category-description').value.trim();
+
+      if (!name) {
+        alert('Preencha o nome da categoria!');
+        return;
+      }
+
+      if (id) {
+        // Edit mode
+        const category = appState.allCategories.find(c => c.id === id);
+        if (!category) return;
+
+        const updatedCategory = {
+          ...category,
+          name: name,
+          icon: icon || '📂',
+          description: description
+        };
+
+        const result = await window.dataSdk.update(updatedCategory);
+        if (result.isOk) {
+          clearCategoryForm();
+          closeCategoryForm();
+        }
+      } else {
+        // Create mode
+        const category = {
+          id: Date.now().toString(),
+          type: 'category',
+          name: name,
+          icon: icon || '📂',
+          description: description,
+          created_at: new Date().toISOString()
+        };
+
+        const result = await window.dataSdk.create(category);
+        if (result.isOk) {
+          clearCategoryForm();
+          closeCategoryForm();
+        }
+      }
+    }
+
+    function editCategory(categoryId) {
+      const category = appState.allCategories.find(c => c.id === categoryId);
+      if (!category) return;
+
+      document.getElementById('category-edit-id').value = category.id;
+      document.getElementById('category-name').value = category.name;
+      document.getElementById('category-icon').value = category.icon || '📂';
+      document.getElementById('category-description').value = category.description || '';
+      
+      document.getElementById('category-form-title').textContent = 'Editar Categoria';
+      document.getElementById('category-form-container').classList.remove('hidden');
+      document.getElementById('category-name').focus();
+    }
+
+    function clearCategoryForm() {
+      document.getElementById('category-edit-id').value = '';
+      document.getElementById('category-name').value = '';
+      document.getElementById('category-icon').value = '';
+      document.getElementById('category-description').value = '';
+      document.getElementById('category-form-title').textContent = 'Adicionar Categoria';
+    }
+
+    function openCategoryForm() {
+      clearCategoryForm();
+      document.getElementById('category-form-container').classList.remove('hidden');
+    }
+
+    function closeCategoryForm() {
+      document.getElementById('category-form-container').classList.add('hidden');
+      clearCategoryForm();
+    }
+
+    async function deleteCategory(categoryId) {
+      const category = appState.allCategories.find(c => c.id === categoryId);
+      if (!category) return;
+      await window.dataSdk.delete(category);
+    }
+
+    function renderCategoriesList() {
+      const container = document.getElementById('categories-list');
+      const empty = document.getElementById('categories-empty');
+
+      if (appState.allCategories.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      container.innerHTML = appState.allCategories.map(c => `
+        <div class="bg-white rounded-lg p-6 shadow text-center">
+          <div class="text-5xl mb-3">${c.icon || '📂'}</div>
+          <h4 class="font-bold text-lg mb-2">${c.name}</h4>
+          ${c.description ? `<p class="text-sm text-gray-600 mb-4">${c.description}</p>` : ''}
+          <div class="flex gap-2">
+            <button onclick="editCategory('${c.id}')" type="button" class="flex-1 px-3 py-1 bg-blue-100 text-blue-600 rounded hover:bg-blue-200 text-sm font-medium">
+              ✏️ Editar
+            </button>
+            <button onclick="showDeleteConfirm('category', '${c.id}', '${c.name}')" type="button" class="flex-1 px-3 py-1 bg-red-100 text-red-600 rounded hover:bg-red-200 text-sm font-medium">
+              ✕ Remover
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ===== SUPPLIERS =====
+    async function addSupplier() {
+      const id = document.getElementById('supplier-edit-id').value;
+      const name = document.getElementById('supplier-name').value.trim();
+      const contact = document.getElementById('supplier-contact').value.trim();
+      const phone = document.getElementById('supplier-phone').value.trim();
+      const type = document.getElementById('supplier-type').value.trim();
+
+      if (!name || !contact || !phone || !type) {
+        alert('Preencha os campos obrigatórios!');
+        return;
+      }
+
+      if (id) {
+        // Modo edição
+        const supplier = appState.allSuppliers.find(s => s.id === id);
+        if (!supplier) return;
+
+        const updatedSupplier = {
+          ...supplier,
+          name: name,
+          cnpj: document.getElementById('supplier-cnpj').value || '',
+          contact: contact,
+          phone: phone,
+          email: document.getElementById('supplier-email').value || '',
+          supply_type: type
+        };
+
+        const result = await window.dataSdk.update(updatedSupplier);
+        if (result.isOk) {
+          clearSupplierForm();
+          closeSupplierForm();
+        }
+      } else {
+        // Modo criação
+        const supplier = {
+          id: Date.now().toString(),
+          type: 'supplier',
+          name: name,
+          cnpj: document.getElementById('supplier-cnpj').value || '',
+          contact: contact,
+          phone: phone,
+          email: document.getElementById('supplier-email').value || '',
+          supply_type: type,
+          created_at: new Date().toISOString()
+        };
+
+        const result = await window.dataSdk.create(supplier);
+        if (result.isOk) {
+          clearSupplierForm();
+          closeSupplierForm();
+        }
+      }
+    }
+
+    function editSupplier(supplierId) {
+      const supplier = appState.allSuppliers.find(s => s.id === supplierId);
+      if (!supplier) return;
+
+      document.getElementById('supplier-edit-id').value = supplier.id;
+      document.getElementById('supplier-name').value = supplier.name;
+      document.getElementById('supplier-cnpj').value = supplier.cnpj || '';
+      document.getElementById('supplier-contact').value = supplier.contact;
+      document.getElementById('supplier-phone').value = supplier.phone;
+      document.getElementById('supplier-email').value = supplier.email || '';
+      document.getElementById('supplier-type').value = supplier.supply_type;
+      
+      document.getElementById('supplier-form-title').textContent = 'Editar Fornecedor';
+      document.getElementById('supplier-form-container').classList.remove('hidden');
+      document.getElementById('supplier-name').focus();
+    }
+
+    function clearSupplierForm() {
+      document.getElementById('supplier-edit-id').value = '';
+      document.getElementById('supplier-name').value = '';
+      document.getElementById('supplier-cnpj').value = '';
+      document.getElementById('supplier-contact').value = '';
+      document.getElementById('supplier-phone').value = '';
+      document.getElementById('supplier-email').value = '';
+      document.getElementById('supplier-type').value = '';
+      document.getElementById('supplier-form-title').textContent = 'Adicionar Fornecedor';
+    }
+
+    function openSupplierForm() {
+      clearSupplierForm();
+      document.getElementById('supplier-form-container').classList.remove('hidden');
+    }
+
+    function closeSupplierForm() {
+      document.getElementById('supplier-form-container').classList.add('hidden');
+      clearSupplierForm();
+    }
+
+    async function deleteSupplier(supplierId) {
+      const supplier = appState.allSuppliers.find(s => s.id === supplierId);
+      if (!supplier) return;
+      await window.dataSdk.delete(supplier);
+    }
+
+    async function deleteOrder(orderId) {
+      const order = appState.allOrders.find(o => o.id === orderId);
+      if (!order) return;
+      await window.dataSdk.delete(order);
+    }
+
+    function renderSuppliersList() {
+      const container = document.getElementById('suppliers-list');
+      const empty = document.getElementById('suppliers-empty');
+
+      if (appState.allSuppliers.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      container.innerHTML = appState.allSuppliers.map(s => `
+        <div class="bg-white rounded-xl p-4 shadow">
+          <h4 class="font-bold text-lg mb-3">${s.name}</h4>
+          <div class="grid md:grid-cols-3 gap-4 mb-4 text-sm">
+            <div>
+              <p class="text-gray-600">Contato</p>
+              <p class="font-medium">${s.contact}</p>
+            </div>
+            <div>
+              <p class="text-gray-600">Insumo</p>
+              <p class="font-medium">${s.supply_type}</p>
+            </div>
+            <div>
+              <p class="text-gray-600">Telefone</p>
+              <p class="font-medium">${s.phone}</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="editSupplier('${s.id}')" type="button" class="flex-1 px-3 py-1 bg-blue-100 text-blue-600 rounded hover:bg-blue-200 text-sm font-medium">
+              ✏️ Editar
+            </button>
+            <button onclick="showDeleteConfirm('supplier', '${s.id}', '${s.name}')" type="button" class="flex-1 px-3 py-1 bg-red-100 text-red-600 rounded hover:bg-red-200 text-sm font-medium">
+              ✕ Remover
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ===== STATS & UPDATES =====
+    function updateStats() {
+      document.getElementById('stats-products').textContent = appState.allProducts.length;
+      document.getElementById('stats-orders').textContent = appState.allOrders.length;
+      document.getElementById('stats-delivering').textContent = appState.allOrders.filter(o => o.delivery_type === 'Entrega' && o.status !== 'Concluído').length;
+      document.getElementById('stats-employees').textContent = appState.allEmployees.length;
+    }
+
+    function updateAllPages() {
+      renderProductsList();
+      renderMenuItems();
+      renderEmployeesList();
+      renderSuppliersList();
+      renderCustomersList();
+      renderRolesList();
+      renderCategoriesList();
+      updateStats();
+      if (appState.currentPage === 'cashier') updateCashierStats();
+      if (appState.currentPage === 'orders') renderOrdersList();
+      if (appState.currentPage === 'delivery') renderDeliveryList();
+    }
+
+    let pendingDelete = null;
+
+    function showDeleteConfirm(type, id, name) {
+      const typeMap = { product: 'Produto', employee: 'Funcionário', supplier: 'Fornecedor', order: 'Venda', customer: 'Cliente', role: 'Cargo', category: 'Categoria' };
+      document.getElementById('confirm-title').textContent = `Remover ${typeMap[type]}?`;
+      document.getElementById('confirm-message').textContent = `Tem certeza que deseja remover "${name}"? Esta ação não pode ser desfeita.`;
+      pendingDelete = { type, id };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    // ===== FILTER ORDERS =====
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('filter-all-orders').addEventListener('click', () => {
+        appState.ordersFilter = 'all';
+        renderOrdersList();
+      });
+
+      document.getElementById('filter-preparing').addEventListener('click', () => {
+        appState.ordersFilter = 'preparing';
+        renderOrdersList();
+      });
+
+      document.getElementById('filter-completed').addEventListener('click', () => {
+        appState.ordersFilter = 'completed';
+        renderOrdersList();
+      });
+
+      document.getElementById('filter-canceled').addEventListener('click', () => {
+        appState.ordersFilter = 'canceled';
+        renderOrdersList();
+      });
+    });
+
+    function updateUserInfo() {
+      const userInfo = document.getElementById('user-info');
+      if (appState.currentUser) {
+        userInfo.textContent = `👤 ${appState.currentUser.name}`;
+      }
+    }
+
+    // ===== EVENT LISTENERS =====
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Criar conta padrão se não existir
+      const users = loadUsers();
+      if (users.length === 0) {
+        users.push({
+          name: 'Administrador',
+          email: 'admin@doceria.com',
+          username: 'admin',
+          password: '123456'
+        });
+        saveUsers(users);
+      }
+
+      // ===== LOGIN FORM =====
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+
+        const users = loadUsers();
+        const user = users.find(u => (u.email === email || u.username === email) && u.password === password);
+
+        if (user) {
+          appState.currentUser = { username: user.username, email: user.email, name: user.name };
+          saveCurrentUser(appState.currentUser);
+          document.getElementById('login-email').value = '';
+          document.getElementById('login-password').value = '';
+          hideAuthScreen();
+          updateUserInfo();
+          switchPage('home');
+        } else {
+          showAuthMessage('❌ Email/usuário ou senha incorretos!', true);
+        }
+      });
+
+      // ===== LOGOUT =====
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        appState.currentUser = null;
+        localStorage.removeItem('bakery_current_user');
+        showAuthScreen();
+        document.getElementById('login-form').reset();
+      });
+
+      setupNavigation();
+      await initElementSdk();
+      await initDataSdk();
+
+      // Check if user is logged in
+      const user = getCurrentUser();
+      if (user) {
+        appState.currentUser = user;
+        hideAuthScreen();
+        updateUserInfo();
+      } else {
+        showAuthScreen();
+      }
+
+      document.getElementById('add-product-btn').addEventListener('click', addProduct);
+      document.getElementById('toggle-product-form').addEventListener('click', openProductForm);
+      document.getElementById('close-product-form').addEventListener('click', closeProductForm);
+      document.getElementById('cancel-product-btn').addEventListener('click', closeProductForm);
+      document.getElementById('add-employee-btn').addEventListener('click', addEmployee);
+      document.getElementById('toggle-employee-form').addEventListener('click', openEmployeeForm);
+      document.getElementById('close-employee-form').addEventListener('click', closeEmployeeForm);
+      document.getElementById('cancel-employee-btn').addEventListener('click', closeEmployeeForm);
+      document.getElementById('add-supplier-btn').addEventListener('click', addSupplier);
+      document.getElementById('toggle-supplier-form').addEventListener('click', openSupplierForm);
+      document.getElementById('close-supplier-form').addEventListener('click', closeSupplierForm);
+      document.getElementById('cancel-supplier-btn').addEventListener('click', closeSupplierForm);
+
+      document.getElementById('add-customer-btn').addEventListener('click', addCustomer);
+      document.getElementById('toggle-customer-form').addEventListener('click', openCustomerForm);
+      document.getElementById('close-customer-form').addEventListener('click', closeCustomerForm);
+      document.getElementById('cancel-customer-btn').addEventListener('click', closeCustomerForm);
+
+      document.getElementById('add-role-btn').addEventListener('click', addRole);
+      document.getElementById('toggle-role-form').addEventListener('click', openRoleForm);
+      document.getElementById('close-role-form').addEventListener('click', closeRoleForm);
+      document.getElementById('cancel-role-btn').addEventListener('click', closeRoleForm);
+
+      document.getElementById('add-category-btn').addEventListener('click', addCategory);
+      document.getElementById('toggle-category-form').addEventListener('click', openCategoryForm);
+      document.getElementById('close-category-form').addEventListener('click', closeCategoryForm);
+      document.getElementById('cancel-category-btn').addEventListener('click', closeCategoryForm);
+      document.getElementById('cashier-add-btn').addEventListener('click', addCashierSale);
+
+      document.getElementById('confirm-ok').addEventListener('click', async () => {
+        if (pendingDelete) {
+          const { type, id } = pendingDelete;
+          if (type === 'product') await deleteProduct(id);
+          if (type === 'employee') await deleteEmployee(id);
+          if (type === 'supplier') await deleteSupplier(id);
+          if (type === 'order') await deleteOrder(id);
+          if (type === 'customer') await deleteCustomer(id);
+          if (type === 'role') await deleteRole(id);
+          if (type === 'category') await deleteCategory(id);
+          pendingDelete = null;
+        }
+        document.getElementById('confirm-modal').classList.add('hidden');
+      });
+
+      document.getElementById('confirm-cancel').addEventListener('click', () => {
+        pendingDelete = null;
+        document.getElementById('confirm-modal').classList.add('hidden');
+      });
+
+      document.getElementById('recipe-close').addEventListener('click', () => {
+        document.getElementById('recipe-modal').classList.add('hidden');
+      });
+
+      document.getElementById('recipe-close-btn').addEventListener('click', () => {
+        document.getElementById('recipe-modal').classList.add('hidden');
+      });
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cd619a7273ff633',t:'MTc3MTAwNDMxNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

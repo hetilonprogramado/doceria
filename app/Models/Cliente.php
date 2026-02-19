@@ -17,6 +17,7 @@ class Cliente extends Model
         'photo',
         'data_nasc',
         'prospeccao',
+        'cpf',
     ];
 
     protected $hidden = ['created_at', 'updated_at', 'deleted_at'];

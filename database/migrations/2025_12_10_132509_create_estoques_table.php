@@ -14,14 +14,16 @@ return new class extends Migration
         Schema::create('estoques', function (Blueprint $table) {
             $table->increments('id');
             $table->integer('produto_id')->unsigned();
-            $table->string('codigo_barra')->nullable();
+            $table->integer('codigo_barra')->nullable();
             $table->enum('tipo_de_movimento', ['Entrada', 'Saida'])->nullable();
             $table->integer('quantidade');
             $table->date('data')->nullable();
             $table->softDeletes();
             $table->timestamps();
+        });
 
-            $table->foreign('produto_id')->references('id')->on('produtos');
+        Schema::table('estoques', function ($table) {
+            $table->foreign('produto_id')->references('id')->on('produtos')->onUpdate('cascade');
         });
     }
 
